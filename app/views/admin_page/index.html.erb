@@ -1,0 +1,122 @@
+<!-- app/views/admin/dashboard/index.html.erb -->
+<% content_for :title, "Admin Dashboard" %>
+<% content_for :breadcrumb, "Dashboard" %>
+
+<div class="space-y-6">
+  <!-- Stats Overview -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Total Events -->
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Total Events</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2"><%= @total_events %></p>
+          <div class="mt-2 flex items-center text-sm">
+            <span class="text-green-600 mr-2"><%= @upcoming_events %> upcoming</span>
+            <span class="text-gray-500"><%= @past_events %> past</span>
+          </div>
+        </div>
+        <div class="p-3 bg-blue-100 rounded-lg">
+          <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Registrations -->
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Total Registrations</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2"><%= @total_registrations %></p>
+          <div class="mt-2 flex items-center text-sm">
+            <span class="text-blue-600 mr-2"><%= @registrations_today %> today</span>
+            <span class="text-gray-500">across all events</span>
+          </div>
+        </div>
+        <div class="p-3 bg-green-100 rounded-lg">
+          <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Attendees -->
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Attended Events</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2"><%= @total_attendees %></p>
+          <div class="mt-2 flex items-center text-sm">
+            <span class="text-green-600 mr-2"><%= number_to_percentage(@total_registrations > 0 ? (@total_attendees.to_f / @total_registrations * 100).round(1) : 0) %> rate</span>
+            <span class="text-gray-500">attendance</span>
+          </div>
+        </div>
+        <div class="p-3 bg-purple-100 rounded-lg">
+          <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Recent Events -->
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">Recent Events</h2>
+      <div class="space-y-4">
+        <% @recent_events.each do |event| %>
+          <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg">
+            <div>
+              <h3 class="font-medium text-gray-900"><%= event.name %></h3>
+              <p class="text-sm text-gray-500">
+                <%= event.date.strftime("%b %d, %Y") %> • 
+                <span class="<%= event.date >= Date.today ? 'text-green-600' : 'text-gray-600' %>">
+                  <%= event.date >= Date.today ? 'Upcoming' : 'Past' %>
+                </span>
+              </p>
+            </div>
+            <div class="text-sm text-gray-600">
+              <%= event.registrations.count %> registered
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <div class="mt-4">
+        <%= link_to "Manage All Events", admin_events_path, class: "text-blue-600 hover:text-blue-800 font-medium text-sm" %>
+      </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">Recent Registrations</h2>
+      <div class="space-y-4">
+        <% @recent_registrations.each do |registration| %>
+          <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg">
+            <div>
+              <h3 class="font-medium text-gray-900"><%= registration.name %></h3>
+              <p class="text-sm text-gray-500">
+                Registered for <%= registration.event.name %>
+              </p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs px-2 py-1 rounded-full <%= registration.attended? ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' %>">
+                <%= registration.attended? ? 'Attended' : 'Pending' %>
+              </span>
+              <span class="text-sm text-gray-500">
+                <%= time_ago_in_words(registration.created_at) %> ago
+              </span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <div class="mt-4">
+        <%= link_to "Manage All Registrations", admin_registrations_path, class: "text-blue-600 hover:text-blue-800 font-medium text-sm" %>
+      </div>
+    </div>
+  </div>
+</div>

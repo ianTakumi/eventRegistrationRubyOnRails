@@ -10,17 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_19_165103) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_21_202338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "attendee_registrations", force: :cascade do |t|
+    t.string "attendee_email", null: false
+    t.string "attendee_name", null: false
+    t.datetime "created_at", null: false
+    t.bigint "event_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["attendee_email"], name: "index_attendee_registrations_on_attendee_email"
+    t.index ["attendee_name"], name: "index_attendee_registrations_on_attendee_name"
+    t.index ["event_id"], name: "index_attendee_registrations_on_event_id"
+  end
 
   create_table "events", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date", null: false
+    t.text "description"
     t.text "location"
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["name"], name: "index_events_on_name"
+    t.index ["user_id"], name: "index_events_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -36,21 +50,6 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_19_165103) do
     t.index ["role"], name: "index_users_on_role"
   end
 
-  create_table "users_has_events", force: :cascade do |t|
-    t.boolean "attended", default: false
-    t.datetime "created_at", null: false
-    t.bigint "event_id", null: false
-    t.datetime "registered_at"
-    t.string "role", default: "attendee"
-    t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["attended"], name: "index_users_has_events_on_attended"
-    t.index ["event_id"], name: "index_users_has_events_on_event_id"
-    t.index ["role"], name: "index_users_has_events_on_role"
-    t.index ["user_id", "event_id"], name: "index_users_has_events_on_user_id_and_event_id", unique: true
-    t.index ["user_id"], name: "index_users_has_events_on_user_id"
-  end
-
-  add_foreign_key "users_has_events", "events"
-  add_foreign_key "users_has_events", "users"
+  add_foreign_key "attendee_registrations", "events"
+  add_foreign_key "events", "users"
 end

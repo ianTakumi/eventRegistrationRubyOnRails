@@ -99,6 +99,27 @@
             <% end %>
           </div>
 
+                  
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <%= form.label :description, "Event Description", class: "block text-sm font-semibold text-gray-900" %>
+              <span class="text-xs text-red-500">Required</span>
+            </div>
+            <%= form.text_area :description, 
+                  rows: 6,
+                  class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 #{'border-red-400 bg-red-50' if @event.errors[:description].any?}", 
+                  placeholder: "Describe your event in detail. Include agenda, speakers, what attendees will learn, etc.",
+                  required: true %>
+            <% if @event.errors[:description].any? %>
+              <p class="text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <%= @event.errors[:description].first %>
+              </p>
+            <% end %>
+            <p class="text-xs text-gray-500">Minimum 50 characters. Describe what attendees can expect.</p>
+          </div>
           <!-- Event Location -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">

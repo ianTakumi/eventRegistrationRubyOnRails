@@ -37,6 +37,32 @@ class AuthController < ApplicationController
     redirect_to login_path, notice: "Logged out successfully."
   end
 
+def change_password
+  @user = current_user
+
+  # GAMITIN ANG TAMANG PARAMS NAMES!
+  if @user.authenticate(params[:current_password])
+    if params[:password] == params[:password_confirmation]  # <-- ITO!
+      if @user.update(password: params[:password])  # <-- ITO!
+        flash[:success] = "Password changed successfully."
+        redirect_to profile_path
+      else
+        # Manually add errors
+        @user.errors.add(:password, "Failed to update password")
+        render :change_password, status: :unprocessable_entity
+      end
+    else
+      # Manually add errors
+      @user.errors.add(:password_confirmation, "does not match")
+      render :change_password, status: :unprocessable_entity
+    end
+  else
+    # Manually add errors
+    @user.errors.add(:current_password, "is incorrect")
+    render :change_password, status: :unprocessable_entity
+  end
+end
+
   private
 
   def user_params

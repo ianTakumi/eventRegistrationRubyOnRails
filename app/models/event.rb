@@ -1,40 +1,58 @@
 class Event < ApplicationRecord
-  validates :name, :date, :location, presence: true
-  validates :name, uniqueness: true
+  # Validations
+  validates :name, :date, :location, :description, presence: true
+  validates :name, uniqueness: { case_sensitive: false }
+  validates :description, length: { minimum: 5, maximum: 2000 }
 
-  # Correct associations - use foreign_key: "event_id" for registrations
-  has_many :registrations, foreign_key: "event_id", dependent: :destroy
-  has_many :users, through: :registrations
+  # Date validation
+  validate :date_cannot_be_in_past, on: :create
+  validate :date_cannot_be_changed_to_past, on: :update
+
+  # Associations
+  belongs_to :user, optional: true  # Event owner/creator
+  has_many :registrations, dependent: :destroy  # Attendees
+
+  # Remove event_organizers if you're not using it anymore
+  # has_many :event_organizers, foreign_key: "event_id", dependent: :destroy
 
   # Scopes
   scope :upcoming, -> { where("date >= ?", Date.current).order(date: :asc) }
   scope :past, -> { where("date < ?", Date.current).order(date: :desc) }
 
   # Instance methods
-  def registered_users_count
+  def attendees_count
     registrations.count
   end
 
-  def attended_count
-    registrations.where(attended: true).count
-  end
-
-  def is_user_registered?(user)
-    return false unless user
-    registrations.exists?(user_id: user.id)
-  end
-
   def closed?
-        date.present? && date < Time.current
+    date.present? && date < Date.current
   end
 
-  def registration_for(user)
-    return nil unless user
-    registrations.find_by(user_id: user.id)
+  # Format description for display
+  def formatted_description
+    description.gsub("\n", "<br>").html_safe
   end
 
+  # Check if user is the event owner
   def organizer?(user)
-    registration = registration_for(user)
-    registration&.role == "organizer"
+    return false unless user
+    user_id == user.id  # Simple check - user owns the event
+  end
+
+  # Alias for backward compatibility
+  alias_method :owner?, :organizer?
+
+  private
+
+  def date_cannot_be_in_past
+    if date.present? && date < Date.current
+      errors.add(:date, "cannot be in the past")
+    end
+  end
+
+  def date_cannot_be_changed_to_past
+    if date.present? && date < Date.current && date_changed?
+      errors.add(:date, "cannot be changed to a past date")
+    end
   end
 end

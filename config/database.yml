@@ -85,20 +85,6 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  primary: &primary_production
-    <<: *default
-    database: event_registration_production
-    username: event_registration
-    password: <%= ENV["EVENT_REGISTRATION_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: event_registration_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: event_registration_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: event_registration_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  url: postgresql://event_registration_97n1_user:D9eri2p8F5SCR4uwXz9D5iTelln95VxT@dpg-d53aantactks73ea3fsg-a:5432/event_registration_97n1
+  sslmode: require

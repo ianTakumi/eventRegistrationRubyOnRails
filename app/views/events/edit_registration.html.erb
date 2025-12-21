@@ -1,0 +1,145 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-2xl mx-auto">
+    
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-bold text-gray-900 mb-3">Edit Registration</h1>
+      <p class="text-gray-600">Update registration details for <span class="font-semibold text-blue-600"><%= @event.name %></span></p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mb-6">
+      <%= link_to event_path(@event), class: "inline-flex items-center text-gray-600 hover:text-gray-900 group" do %>
+        <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Event
+      <% end %>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+      <div class="p-8">
+        <%= form_with(model: [@event, @registration], url: update_event_registration_path(@event, @registration), method: :put, local: true, class: "space-y-8") do |form| %>
+          
+          <!-- Error Messages -->
+          <% if @registration.errors.any? %>
+            <div class="rounded-xl bg-red-50 border border-red-200 p-6">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-semibold text-red-800">
+                    Please fix the following errors:
+                  </h3>
+                  <div class="mt-3 text-red-700">
+                    <ul class="space-y-2">
+                      <% @registration.errors.full_messages.each do |message| %>
+                        <li class="flex items-start">
+                          <svg class="h-5 w-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                          </svg>
+                          <span><%= message %></span>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- Attendee Name -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <%= form.label :attendee_name, "Attendee Name", class: "block text-sm font-semibold text-gray-900" %>
+              <span class="text-xs text-red-500">Required</span>
+            </div>
+            <%= form.text_field :attendee_name, 
+                class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 #{'border-red-400 bg-red-50' if @registration.errors[:attendee_name].any?}", 
+                placeholder: "John Doe",
+                required: true %>
+            <% if @registration.errors[:attendee_name].any? %>
+              <p class="text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <%= @registration.errors[:attendee_name].first %>
+              </p>
+            <% end %>
+          </div>
+
+          <!-- Attendee Email -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <%= form.label :attendee_email, "Attendee Email", class: "block text-sm font-semibold text-gray-900" %>
+              <span class="text-xs text-red-500">Required</span>
+            </div>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89-5.26a2 2 0 012.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <%= form.email_field :attendee_email, 
+                  class: "w-full pl-10 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 #{'border-red-400 bg-red-50' if @registration.errors[:attendee_email].any?}", 
+                  placeholder: "john.doe@example.com",
+                  required: true %>
+            </div>
+            <% if @registration.errors[:attendee_email].any? %>
+              <p class="text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <%= @registration.errors[:attendee_email].first %>
+              </p>
+            <% end %>
+          </div>
+
+       
+
+          <!-- Current Registration Info -->
+          <div class="bg-blue-50 border border-blue-100 rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-blue-900 mb-4">Registration Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-blue-700">Event</p>
+                <p class="font-medium"><%= @event.name %></p>
+              </div>
+              <div>
+                <p class="text-sm text-blue-700">Event Date</p>
+                <p class="font-medium"><%= @event.date.strftime('%B %d, %Y') if @event.date %></p>
+              </div>
+              <div>
+                <p class="text-sm text-blue-700">Registered On</p>
+                <p class="font-medium"><%= @registration.created_at&.strftime('%B %d, %Y') || 'Not specified' %></p>
+              </div>
+         
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="pt-8 border-t border-gray-200">
+            <div class="flex flex-col sm:flex-row gap-4">
+              <%= link_to event_path(@event), class: "flex-1 inline-flex items-center justify-center px-6 py-4 border border-gray-300 text-base font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 group" do %>
+                <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Cancel
+              <% end %>
+              
+              <div class="flex-1 flex gap-4">     
+                <%= form.submit "Update Registration", 
+                      class: "flex-1 inline-flex items-center justify-center px-6 py-4 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-lg",
+                      data: { disable_with: "Updating..." } %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
