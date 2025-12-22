@@ -20,10 +20,31 @@ Rails.application.routes.draw do
   get "profile/edit", to: "page#edit_profile", as: :edit_profile
   get "profile/edit-password", to: "page#edit_password", as: :edit_password
 
-  get "admin", to: "admin_page#index", as: :admin_dashboard
-  get "admin/events", to: "admin_page#events", as: :admin_events
-  get "admin/registrations", to: "admin_page#registration", as: :admin_registrations
-  get "admin/events/:id", to: "admin_page#event_details", as: :admin_event
+  # get "admin", to: "admin_page#index", as: :
+  # get "admin/events", to: "admin_page#events", as: :admin_events
+  # get "admin/registrations", to: "admin_page#registration", as: :admin_registrations
+  # get "admin/events/:id", to: "admin_page#event_details", as: :admin_event
+
+  # ADMIN ROUTES
+  scope :admin do
+    # Dashboard
+    get "dashboard", to: "admin_page#index", as: :admin_dashboard
+
+    # Events management
+    get "events", to: "admin_page#events", as: :admin_events
+    get "events/manage", to: "admin_page#manage_events", as: :admin_manage_events
+    post "events/bulk_action", to: "admin_page#bulk_action_events", as: :admin_bulk_action_events
+    get "events/:id", to: "admin_page#event_details", as: :admin_event_details
+
+    # Registrations management
+    get "registrations", to: "admin_page#registrations", as: :admin_registrations
+    get "registrations/export", to: "admin_page#export_registrations", as: :admin_export_registrations
+    post "registrations/bulk_delete", to: "admin_page#bulk_delete_registrations", as: :admin_bulk_delete_registrations
+    get "registrations/:id/edit", to: "admin_page#edit_registration", as: :admin_edit_registration
+    patch "registrations/:id", to: "admin_page#update_registration", as: :admin_update_registration
+    delete "registrations/:id", to: "admin_page#delete_registration", as: :admin_delete_registration
+  end
+
 
   # Registration routes
   post "events/:id/register", to: "events#create_registration", as: :event_registration_participant
