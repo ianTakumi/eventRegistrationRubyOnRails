@@ -85,6 +85,12 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  <<: *default
-  url: postgresql://event_registration_97n1_user:D9eri2p8F5SCR4uwXz9D5iTelln95VxT@dpg-d53aantactks73ea3fsg-a:5432/event_registration_97n1
-  sslmode: require
+  primary:
+    <<: *default
+    url: postgresql://event_registration_97n1_user:D9eri2p8F5SCR4uwXz9D5iTelln95VxT@dpg-d53aantactks73ea3fsg-a:5432/event_registration_97n1
+    sslmode: require
+  
+  queue:  # ADD THIS SECTION
+    <<: *default
+    url: postgresql://event_registration_97n1_user:D9eri2p8F5SCR4uwXz9D5iTelln95VxT@dpg-d53aantactks73ea3fsg-a:5432/event_registration_97n1
+    sslmode: require
