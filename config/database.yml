@@ -108,3 +108,15 @@ production:
     port: 5432
     sslmode: require
     max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  
+  cache:  # ADD THIS FOR SOLID CACHE
+    <<: *default
+    adapter: postgresql
+    encoding: unicode
+    database: event_registration_97n1
+    username: event_registration_97n1_user
+    password: D9eri2p8F5SCR4uwXz9D5iTelln95VxT
+    host: dpg-d53aantactks73ea3fsg-a
+    port: 5432
+    sslmode: require
+    max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
