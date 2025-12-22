@@ -1,4 +1,3 @@
-# app/controllers/admin_controller.rb
 class AdminPageController < ApplicationController
   layout "admin"
   # before_action :require_admin
@@ -45,6 +44,9 @@ class AdminPageController < ApplicationController
     elsif params[:status] == "past"
       @events = @events.where("date < ?", Date.today)
     end
+
+    # NO PAGINATION - limit to 100 records na lang
+    @events = @events.limit(100)
   end
 
   def event_details
@@ -74,8 +76,8 @@ class AdminPageController < ApplicationController
         @events = @events.where("name ILIKE ? OR location ILIKE ?", search_term, search_term)
       end
 
-      # Simple pagination
-      @events = @events.page(params[:page] || 1).per(20)
+      # NO PAGINATION - limit to 100 records
+      @events = @events.limit(100)
     end
   end
 
@@ -106,8 +108,8 @@ class AdminPageController < ApplicationController
       )
     end
 
-    # Simple pagination
-    @registrations = @registrations.page(params[:page] || 1).per(50)
+    # NO PAGINATION - limit to 200 records
+    @registrations = @registrations.limit(200)
   end
 
   def bulk_delete_registrations
@@ -118,27 +120,34 @@ class AdminPageController < ApplicationController
     redirect_back fallback_location: admin_registrations_path
   end
 
-  def export_registrations
-    registrations = Registration.includes(:event).order(:event_id, :attendee_name)
-
-    csv_data = CSV.generate(headers: true) do |csv|
-      csv << [ "Event Name", "Event Date", "Attendee Name", "Attendee Email", "Registration Date" ]
-
-      registrations.each do |reg|
-        csv << [
-          reg.event.name,
-          reg.event.date,
-          reg.attendee_name,
-          reg.attendee_email,
-          reg.created_at
-        ]
-      end
+  # Add bulk delete for events
+  def bulk_delete_events
+    if params[:event_ids].present?
+      Event.where(id: params[:event_ids]).destroy_all
+      flash[:success] = "Selected events deleted successfully"
     end
-
-    send_data csv_data,
-              filename: "event-registrations-#{Date.today}.csv",
-              type: "text/csv"
+    redirect_back fallback_location: admin_events_path
   end
+
+def export_registrations
+  registrations = Registration.includes(:event).order(:event_id, :attendee_name)
+
+  csv_string = "Event Name,Event Date,Attendee Name,Attendee Email,Registration Date\n"
+
+  registrations.each do |reg|
+    csv_string << [
+      escape_csv_field(reg.event.name),
+      reg.event.date.to_s,
+      escape_csv_field(reg.attendee_name),
+      escape_csv_field(reg.attendee_email),
+      reg.created_at.strftime("%Y-%m-%d %H:%M:%S")
+    ].join(",") + "\n"
+  end
+
+  send_data csv_string,
+            filename: "event-registrations-#{Date.today}.csv",
+            type: "text/csv"
+end
 
   def edit_registration
     @registration = Registration.find(params[:id])
@@ -167,6 +176,16 @@ class AdminPageController < ApplicationController
     unless current_user && current_user.role == "admin"
       flash[:error] = "You are not authorized to access this page"
       redirect_to root_path
+    end
+  end
+
+  def escape_csv_field(field)
+    string = field.to_s
+    string = string.gsub('"', '""')
+    if string.include?(",") || string.include?("\n") || string.include?('"')
+      '"' + string + '"'
+    else
+      string
     end
   end
 

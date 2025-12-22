@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     get "events/manage", to: "admin_page#manage_events", as: :admin_manage_events
     post "events/bulk_action", to: "admin_page#bulk_action_events", as: :admin_bulk_action_events
     get "events/:id", to: "admin_page#event_details", as: :admin_event_details
+    post "events/bulk_delete", to: "admin_page#bulk_delete_events", as: :admin_bulk_delete_events
 
     # Registrations management
     get "registrations", to: "admin_page#registrations", as: :admin_registrations

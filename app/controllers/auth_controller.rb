@@ -24,8 +24,14 @@ class AuthController < ApplicationController
     user = User.find_by(email: params[:email].downcase)
 
     if user&.authenticate(params[:password])
-      session[:user_id] = user.id
-      redirect_to root_path, notice: "Logged in successfully."
+      if user.role === "user"
+         session[:user_id] = user.id
+         redirect_to root_path, notice: "Logged in successfully."
+      else
+          session[:user_id] = user.id
+          redirect_to admin_dashboard_path, notice: "Logged in successfully as Admin."
+      end
+
     else
       flash.now[:alert] = "Invalid email or password."
       render :login, status: :unprocessable_entity
