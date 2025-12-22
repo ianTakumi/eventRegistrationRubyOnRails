@@ -36,7 +36,7 @@ Rails.application.routes.draw do
     post "events/bulk_action", to: "admin_page#bulk_action_events", as: :admin_bulk_action_events
     get "events/:id", to: "admin_page#event_details", as: :admin_event_details
     post "events/bulk_delete", to: "admin_page#bulk_delete_events", as: :admin_bulk_delete_events
-
+    delete "events/:id", to: "admin_page#delete_event", as: :admin_delete_event
     # Registrations management
     get "registrations", to: "admin_page#registrations", as: :admin_registrations
     get "registrations/export", to: "admin_page#export_registrations", as: :admin_export_registrations

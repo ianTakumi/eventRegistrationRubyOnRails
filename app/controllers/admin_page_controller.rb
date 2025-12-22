@@ -49,6 +49,18 @@ class AdminPageController < ApplicationController
     @events = @events.limit(100)
   end
 
+  def destroy
+    @event = Event.find(params[:id])
+
+    if @event.destroy
+      flash[:success] = "Event '#{@event.name}' was successfully deleted!"
+    else
+      flash[:error] = "Failed to delete event: #{@event.errors.full_messages.to_sentence}"
+    end
+
+    redirect_to admin_events_path
+  end
+
   def event_details
     @event = Event.find(params[:id])
     @registrations = @event.registrations.order(created_at: :desc)

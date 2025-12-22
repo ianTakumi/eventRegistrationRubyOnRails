@@ -25,7 +25,6 @@
     </div>
     
     <div class="flex space-x-3">
-      <%= link_to "Add New Event", new_event_path, class: "px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" %>
       <%= link_to "Manage Bulk Actions", admin_manage_events_path, class: "px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" %>
     </div>
   </div>
@@ -67,13 +66,7 @@
 <% end %>
 
 <!-- Bulk Actions Form -->
-<%= form_tag admin_bulk_delete_events_path, method: :delete, id: "bulk-action-form" do %>
-  <div class="mb-4">
-    <%= submit_tag "Delete Selected", 
-        data: { confirm: "Are you sure you want to delete selected events?" },
-        class: "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition" %>
-  </div>
-<% end %>
+
   <!-- Events Table -->
   <div class="bg-white rounded-lg shadow overflow-hidden">
     <div class="overflow-x-auto">
